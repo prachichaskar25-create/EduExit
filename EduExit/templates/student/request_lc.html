@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Request LC{% endblock %}
+{% block page_title %}Request LC{% endblock %}
+{% block breadcrumb %}Student → Request Leaving Certificate{% endblock %}
+
+{% block header_actions %}
+  <a href="/student/dashboard" class="btn btn-outline btn-sm">← Back</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>📨 Request Leaving Certificate</h2>
+</div>
+
+{% if records %}
+<div class="card">
+  <div class="card-header">
+    <h3>📝 Submit Your LC Request</h3>
+  </div>
+  <div class="card-body">
+    <form method="POST">
+      <input type="hidden" name="student_id" value="{{ session.user_id }}">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label">Select Leaving Record <span class="req">*</span></label>
+          <select name="record_id" class="form-control" required>
+            <option value="">— Select your leaving record —</option>
+            {% for r in records %}
+            <option value="{{ r.record_id }}">
+              Leaving Date: {{ r.date_of_leaving }} | Reason: {{ r.reason_for_leaving }}
+            </option>
+            {% endfor %}
+          </select>
+          <div class="form-hint">Choose the departure record linked to your LC request.</div>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Additional Notes (Optional)</label>
+          <textarea name="reason_note" class="form-control" rows="3"
+            placeholder="Any additional information for the admin…"></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <a href="/student/dashboard" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">📨 Submit Request</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body">
+    <div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <h3>No Leaving Record Found</h3>
+      <p>Your school administrator has not yet created a leaving record for you.<br>
+         Please contact the school office to get your departure registered before requesting an LC.</p>
+      <a href="/student/dashboard" class="btn btn-outline" style="margin-top:16px;">← Go Back</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Info Note -->
+<div class="card mt-4" style="border-left: 4px solid var(--info); background: var(--info-bg);">
+  <div class="card-body" style="padding: 16px 20px;">
+    <p style="font-size:13.5px; color:#1e3a5f; margin:0;">
+      <b>ℹ️ Important:</b> You can only have one pending LC request at a time.
+      Once your request is approved, you can download the official PDF certificate from your dashboard.
+    </p>
+  </div>
+</div>
+{% endblock %}

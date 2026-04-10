@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard{% endblock %}
+{% block page_title %}My Dashboard{% endblock %}
+{% block breadcrumb %}Student → Overview{% endblock %}
+{% block header_actions %}
+  <a href="/student/request-lc" class="btn btn-primary btn-sm">📨 Request LC</a>
+{% endblock %}
+{% block content %}
+
+<div class="welcome-banner">
+  <div>
+    <h2>Hello, {{ session.name }}! 👋</h2>
+    <p>Track your Leaving Certificate status below.</p>
+  </div>
+</div>
+
+<!-- Collection Ready Banner — shown only when approved with a collection date -->
+{% for r in requests %}
+{% if r.status == 'approved' and r.collection_date %}
+<div style="background:linear-gradient(135deg,#0a8558,#0f9e6a);border-radius:14px;
+  padding:22px 26px;margin-bottom:22px;color:white;
+  box-shadow:0 6px 24px rgba(15,158,106,0.3);">
+  <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;opacity:0.8;margin-bottom:6px;">
+    🎉 YOUR LEAVING CERTIFICATE IS READY
+  </div>
+  <div style="font-size:22px;font-weight:800;margin-bottom:4px;">
+    📅 {{ r.collection_date.strftime('%A, %d %B %Y') }}
+  </div>
+  <div style="font-size:16px;font-weight:600;opacity:0.92;margin-bottom:10px;">
+    🕐 Collect at: {{ r.collection_date.strftime('%I:%M %p') }} — School Office
+  </div>
+  <div style="font-size:12.5px;opacity:0.8;background:rgba(255,255,255,0.15);
+    border-radius:8px;padding:10px 14px;display:inline-block;">
+    📌 Please bring this notice and a valid photo ID when you visit the office.
+  </div>
+</div>
+{% endif %}
+{% endfor %}
+
+<!-- Stats -->
+<div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); margin-bottom:24px;">
+  <div class="stat-card">
+    <div class="stat-icon blue">📨</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ requests|length }}</div>
+      <div class="stat-label">Total Requests</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon orange">⏳</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ requests|selectattr('status','equalto','pending')|list|length }}</div>
+      <div class="stat-label">Pending</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green">✅</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ requests|selectattr('status','equalto','approved')|list|length }}</div>
+      <div class="stat-label">Approved</div>
+    </div>
+  </div>
+</div>
+
+<!-- Requests Table -->
+<div class="card">
+  <div class="card-header">
+    <h3>📋 My LC Request History</h3>
+    <a href="/student/request-lc" class="btn btn-sm btn-accent">➕ New Request</a>
+  </div>
+  <div class="table-wrap">
+    {% if requests %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Request ID</th>
+          <th>Submitted On</th>
+          <th>Status</th>
+          <th>Collection Date</th>
+          <th>Collection Time</th>
+          <th>Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in requests %}
+        <tr>
+          <td class="text-muted">#{{ r.request_id }}</td>
+          <td style="font-size:13px;">{{ r.request_date.strftime('%d %b %Y, %I:%M %p') if r.request_date else '—' }}</td>
+          <td>
+            <span class="badge badge-{{ r.status }}">
+              {% if r.status=='pending' %}⏳ Pending
+              {% elif r.status=='approved' %}✅ Approved
+              {% elif r.status=='rejected' %}❌ Rejected
+              {% else %}📄 {{ r.status|capitalize }}{% endif %}
+            </span>
+          </td>
+          <td>
+            {% if r.collection_date %}
+              <span style="font-weight:700;color:var(--success);font-size:13.5px;">
+                {{ r.collection_date.strftime('%d %b %Y') }}
+              </span>
+            {% else %}<span class="text-muted">—</span>{% endif %}
+          </td>
+          <td>
+            {% if r.collection_date %}
+              <span style="font-weight:700;color:var(--success);font-size:13.5px;">
+                {{ r.collection_date.strftime('%I:%M %p') }}
+              </span>
+            {% else %}<span class="text-muted">—</span>{% endif %}
+          </td>
+          <td style="font-size:12.5px;color:var(--gray-500);">
+            {% if r.status=='pending' %}
+              ⏳ Your request is being reviewed by the admin.
+            {% elif r.status=='approved' %}
+              ✅ Your LC is ready. Visit the school office on the date shown.
+            {% elif r.status=='rejected' %}
+              ❌ Request rejected. Please contact the school office.
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <h3>No requests yet</h3>
+      <p>Submit your first LC request to get started.</p>
+      <a href="/student/request-lc" class="btn btn-primary" style="margin-top:16px;">📨 Request LC Now</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- How it works -->
+<div class="card mt-6">
+  <div class="card-body">
+    <h3 style="font-size:15px;font-weight:700;margin-bottom:14px;color:var(--primary);">ℹ️ How it Works</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
+      {% for num,bg,clr,title,desc in [
+        ('1','var(--primary-light)','var(--primary)','Submit Request','Click Request LC and fill the form.'),
+        ('2','var(--warning-bg)','var(--warning)','Admin Reviews','Admin checks and processes your request.'),
+        ('3','var(--success-bg)','var(--success)','Get Notified','Your dashboard shows the collection date & time.'),
+        ('4','#eaf4fb','var(--info)','Visit Office','Come to school office on the given date with your ID.'),
+      ] %}
+      <div style="display:flex;gap:12px;align-items:flex-start;">
+        <div style="width:30px;height:30px;border-radius:50%;background:{{bg}};color:{{clr}};
+          display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;font-size:13px;">{{num}}</div>
+        <div>
+          <div style="font-weight:600;font-size:13.5px;">{{title}}</div>
+          <div style="font-size:12px;color:var(--gray-500);margin-top:2px;">{{desc}}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

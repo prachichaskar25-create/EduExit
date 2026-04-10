@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Students{% endblock %}
+{% block page_title %}Students{% endblock %}
+{% block breadcrumb %}Admin → Students{% endblock %}
+
+{% block header_actions %}
+  <a href="/admin/students/add" class="btn btn-primary btn-sm">➕ Add Student</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>🎒 Student Records</h2>
+    <div class="subtitle">{{ students|length }} student(s) registered</div>
+  </div>
+</div>
+
+<!-- Search -->
+<div class="card" style="margin-bottom: 20px;">
+  <div class="card-body" style="padding: 14px 18px;">
+    <form method="GET" class="search-bar">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" name="search" class="form-control" placeholder="Search by name or roll number…" value="{{ search }}">
+      </div>
+      <button type="submit" class="btn btn-accent btn-sm">Search</button>
+      {% if search %}<a href="/admin/students" class="btn btn-outline btn-sm">Clear</a>{% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    {% if students %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Roll No.</th>
+          <th>Class</th>
+          <th>DOB</th>
+          <th>Father's Name</th>
+          <th>Contact</th>
+          <th>Admitted</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td class="text-muted">{{ loop.index }}</td>
+          <td class="col-name">{{ s.name }}</td>
+          <td><b>{{ s.roll_number }}</b></td>
+          <td>{{ s.class }}</td>
+          <td>{{ s.date_of_birth.strftime('%d %b %Y') if s.date_of_birth else '—' }}</td>
+          <td>{{ s.father_name }}</td>
+          <td>{{ s.contact_number }}</td>
+          <td>{{ s.admission_date.strftime('%d %b %Y') if s.admission_date else '—' }}</td>
+          <td>
+            <div class="action-btns">
+              <form method="POST" action="/admin/students/{{ s.student_id }}/delete" style="display:inline;">
+                <button type="submit" class="btn btn-sm btn-danger"
+                  data-confirm="Delete {{ s.name }}? This will also remove their leaving records.">🗑</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🎒</div>
+      <h3>No students found</h3>
+      <p>{% if search %}No results for "{{ search }}".{% else %}Start by adding a student.{% endif %}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

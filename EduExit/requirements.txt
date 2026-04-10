@@ -1,0 +1,6 @@
+flask==3.0.3
+flask-mysqldb==2.0.0
+gunicorn
+python-dotenv==1.0.1
+reportlab==4.2.2
+mysqlclient==2.2.4

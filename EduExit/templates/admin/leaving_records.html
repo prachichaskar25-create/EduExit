@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Leaving Records{% endblock %}
+{% block page_title %}Leaving Records{% endblock %}
+{% block breadcrumb %}Admin → Certificates → Leaving Records{% endblock %}
+
+{% block header_actions %}
+  <a href="/admin/leaving-records/add" class="btn btn-primary btn-sm">➕ Add Record</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>📋 Leaving Records</h2>
+    <div class="subtitle">{{ records|length }} record(s) total</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    {% if records %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Student</th>
+          <th>Roll</th>
+          <th>Class</th>
+          <th>Date of Leaving</th>
+          <th>Reason</th>
+          <th>Fees Paid</th>
+          <th>Behavior</th>
+          <th>Academic</th>
+          <th>Recorded On</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td class="text-muted">{{ loop.index }}</td>
+          <td class="col-name">{{ r.name }}</td>
+          <td><b>{{ r.roll_number }}</b></td>
+          <td>{{ r.class }}</td>
+          <td>{{ r.date_of_leaving.strftime('%d %b %Y') if r.date_of_leaving else '—' }}</td>
+          <td>{{ r.reason_for_leaving }}</td>
+          <td>{% if r.total_fee_paid %}₹{{ "%.2f"|format(r.total_fee_paid) }}{% else %}—{% endif %}</td>
+          <td>{{ r.behavior_remarks or '—' }}</td>
+          <td>{{ r.academic_remarks or '—' }}</td>
+          <td class="text-muted">{{ r.created_at.strftime('%d %b %Y') if r.created_at else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <h3>No leaving records yet</h3>
+      <p>Add a leaving record before processing LC requests.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block breadcrumb %}Admin → Overview{% endblock %}
+
+{% block header_actions %}
+  <a href="/admin/students/add" class="btn btn-primary btn-sm">➕ Add Student</a>
+{% endblock %}
+
+{% block content %}
+<div class="welcome-banner">
+  <div>
+    <h2>Good day, {{ session.name }}! 👋</h2>
+    <p>Here's a summary of your LC management system today.</p>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon blue">🎒</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ total_students }}</div>
+      <div class="stat-label">Total Students</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon orange">⏳</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ pending }}</div>
+      <div class="stat-label">Pending Requests</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green">✅</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ approved }}</div>
+      <div class="stat-label">Approved LCs</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon purple">📄</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ total_requests }}</div>
+      <div class="stat-label">Total Requests</div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick action if pending requests -->
+{% if pending > 0 %}
+<div class="alert alert-warning" style="position:static; width:100%; margin-bottom:20px; animation:none;">
+  <span class="alert-icon">⚠️</span>
+  <span class="alert-text">You have <b>{{ pending }} pending</b> LC request(s) awaiting review.</span>
+  <a href="/admin/lc-requests?status=pending" class="btn btn-sm btn-outline" style="margin-left:auto;">Review Now →</a>
+</div>
+{% endif %}
+
+<div class="grid-2">
+  <!-- Recent LC Requests -->
+  <div class="card">
+    <div class="card-header">
+      <h3>📨 Recent LC Requests</h3>
+      <a href="/admin/lc-requests" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    <div class="table-wrap">
+      {% if recent_requests %}
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Roll</th>
+            <th>Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in recent_requests %}
+          <tr>
+            <td class="col-name">{{ r.name }}</td>
+            <td>{{ r.roll_number }}</td>
+            <td>{{ r.request_date.strftime('%d %b %Y') if r.request_date else '—' }}</td>
+            <td><span class="badge badge-{{ r.status }}">{{ r.status|capitalize }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state"><div class="empty-icon">📭</div><p>No requests yet</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Recent Students -->
+  <div class="card">
+    <div class="card-header">
+      <h3>🎒 Recent Students</h3>
+      <a href="/admin/students" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    <div class="table-wrap">
+      {% if recent_students %}
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Roll</th>
+            <th>Class</th>
+            <th>Admitted</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in recent_students %}
+          <tr>
+            <td class="col-name">{{ s.name }}</td>
+            <td>{{ s.roll_number }}</td>
+            <td>{{ s.class }}</td>
+            <td>{{ s.admission_date.strftime('%d %b %Y') if s.admission_date else '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state"><div class="empty-icon">👻</div><p>No students yet</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

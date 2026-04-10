@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ code }} Error — EduExit</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="landing-page">
+  <div class="landing-content">
+    <div class="logo-mark">{% if code == 404 %}🔍{% else %}⚠️{% endif %}</div>
+    <h1 style="font-size:80px; margin-bottom:8px;">{{ code }}</h1>
+    <p>{{ message }}</p>
+    <div class="landing-btns">
+      <a href="javascript:history.back()" class="btn-white">← Go Back</a>
+      <a href="/dashboard" class="btn-ghost">🏠 Dashboard</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

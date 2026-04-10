@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Add Student{% endblock %}
+{% block page_title %}Add Student{% endblock %}
+{% block breadcrumb %}Admin → Students → Add{% endblock %}
+{% block header_actions %}
+  <a href="/admin/students" class="btn btn-outline btn-sm">← Back</a>
+{% endblock %}
+{% block content %}
+<div class="page-header"><h2>🎒 Register New Student</h2></div>
+
+<!-- Important note -->
+<div class="card" style="margin-bottom:18px;border-left:4px solid var(--accent);background:var(--info-bg);">
+  <div class="card-body" style="padding:14px 18px;">
+    <p style="font-size:13.5px;color:#1e3a5f;margin:0;">
+      <b>💡 Tip:</b> If the student already has a login account (registered via the login page),
+      select their email in the <b>"Link to Login Account"</b> field below.
+      This allows the student to log in and submit LC requests from their dashboard.
+    </p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3>📝 Student Information</h3></div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Full Name <span class="req">*</span></label>
+          <input type="text" name="name" class="form-control" placeholder="Student's full name" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Roll Number <span class="req">*</span></label>
+          <input type="text" name="roll_number" class="form-control" placeholder="e.g. R001" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Class / Standard <span class="req">*</span></label>
+          <input type="text" name="class" class="form-control" placeholder="e.g. 10-A" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date of Birth</label>
+          <input type="date" name="dob" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Father's Name</label>
+          <input type="text" name="father_name" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mother's Name</label>
+          <input type="text" name="mother_name" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contact Number</label>
+          <input type="tel" name="contact" class="form-control" placeholder="9876543210">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Student Email</label>
+          <input type="email" name="email" class="form-control" placeholder="student@example.com">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Address</label>
+          <textarea name="address" class="form-control" rows="2" placeholder="Full residential address"></textarea>
+        </div>
+
+        <!-- Link to login account -->
+        <div class="form-group full" style="border-top:1px solid var(--gray-100);padding-top:16px;margin-top:4px;">
+          <label class="form-label">🔗 Link to Login Account</label>
+          {% if unlinked_users %}
+          <select name="linked_email" class="form-control">
+            <option value="">— Select student login account (optional) —</option>
+            {% for u in unlinked_users %}
+            <option value="{{ u.email }}">{{ u.name }} ({{ u.email }})</option>
+            {% endfor %}
+          </select>
+          <div class="form-hint">Select the login account belonging to this student so they can access their dashboard.</div>
+          {% else %}
+          <input type="email" name="linked_email" class="form-control" placeholder="student-login@email.com">
+          <div class="form-hint">Enter the email of the student's login account to link it.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a href="/admin/students" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">💾 Save Student</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

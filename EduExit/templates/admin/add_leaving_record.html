@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Add Leaving Record{% endblock %}
+{% block page_title %}Add Leaving Record{% endblock %}
+{% block breadcrumb %}Admin → Certificates → Add Record{% endblock %}
+
+{% block header_actions %}
+  <a href="/admin/leaving-records" class="btn btn-outline btn-sm">← Back</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>📝 Add Leaving Record</h2>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>📋 Departure Details</h3>
+  </div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label">Student <span class="req">*</span></label>
+          <select name="student_id" class="form-control" required>
+            <option value="">— Select a student —</option>
+            {% for s in students %}
+            <option value="{{ s.student_id }}">{{ s.name }} (Roll: {{ s.roll_number }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date of Leaving <span class="req">*</span></label>
+          <input type="date" name="date_of_leaving" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total Fees Paid (₹)</label>
+          <input type="number" name="fees_paid" class="form-control" placeholder="0.00" step="0.01" min="0">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Reason for Leaving <span class="req">*</span></label>
+          <input type="text" name="reason" class="form-control" placeholder="e.g. Family relocation, Admission elsewhere…" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Behavior Remarks</label>
+          <select name="behavior" class="form-control">
+            <option value="">— Select —</option>
+            <option>Excellent — Always disciplined and respectful</option>
+            <option>Good — Cooperative and well-behaved</option>
+            <option>Satisfactory — Generally well-behaved</option>
+            <option>Needs Improvement</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Academic Remarks</label>
+          <select name="academic" class="form-control">
+            <option value="">— Select —</option>
+            <option>Outstanding — Consistently achieved top grades</option>
+            <option>Good — Above average performance</option>
+            <option>Average — Satisfactory academic progress</option>
+            <option>Below Average</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <a href="/admin/leaving-records" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">💾 Save Record</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

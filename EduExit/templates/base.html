@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}EduExit{% endblock %} — Student LC Management</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🎓</div>
+      <h2>EduExit</h2>
+      <span>LC Management System</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      {% if session.role in ['admin', 'staff'] %}
+        <div class="nav-section-title">Overview</div>
+        <a href="/admin/dashboard"><span class="nav-icon">📊</span> Dashboard</a>
+        <div class="nav-section-title">Students</div>
+        <a href="/admin/students"><span class="nav-icon">🎒</span> All Students</a>
+        <a href="/admin/students/add"><span class="nav-icon">➕</span> Add Student</a>
+        <div class="nav-section-title">Certificates</div>
+        <a href="/admin/leaving-records"><span class="nav-icon">📋</span> Leaving Records</a>
+        <a href="/admin/leaving-records/add"><span class="nav-icon">📝</span> Add Leaving Record</a>
+        <a href="/admin/lc-requests"><span class="nav-icon">📨</span> LC Requests</a>
+        <div class="nav-section-title">System</div>
+        <a href="/admin/audit-log"><span class="nav-icon">🔍</span> Audit Log</a>
+      {% else %}
+        <div class="nav-section-title">My Portal</div>
+        <a href="/student/dashboard"><span class="nav-icon">🏠</span> My Dashboard</a>
+        <a href="/student/request-lc"><span class="nav-icon">📨</span> Request LC</a>
+      {% endif %}
+    </nav>
+
+    <!-- SIDEBAR FOOTER — always shown, always has logout -->
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar">{{ session.name[0].upper() if session.name else '?' }}</div>
+        <div class="user-info">
+          <span class="user-name">{{ session.name }}</span>
+          <span class="user-role">{{ session.role | capitalize }}</span>
+        </div>
+      </div>
+      <a href="/logout" class="logout-btn">
+        <span>🚪</span> Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="top-header">
+      <div class="page-title">
+        <h1>{% block page_title %}EduExit{% endblock %}</h1>
+        <div class="breadcrumb">{% block breadcrumb %}Home{% endblock %}</div>
+      </div>
+      <div class="header-actions">
+        <span style="font-size:12.5px;color:var(--gray-400);">
+          {{ session.role|capitalize }} Panel
+        </span>
+        <a href="/logout" class="btn btn-outline btn-sm" style="margin-left:8px;">🚪 Logout</a>
+        {% block header_actions %}{% endblock %}
+      </div>
+    </header>
+
+    <div class="page-body">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+<!-- ALERTS -->
+<div class="alert-stack">
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}{% for category, message in messages %}
+    <div class="alert alert-{{ category }}">
+      <span class="alert-icon">
+        {% if category=='success' %}✅{% elif category=='error' %}❌{% elif category=='warning' %}⚠️{% else %}ℹ️{% endif %}
+      </span>
+      <span class="alert-text">{{ message }}</span>
+      <button class="alert-close">✕</button>
+    </div>
+  {% endfor %}{% endif %}
+{% endwith %}
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

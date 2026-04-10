@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}LC Requests{% endblock %}
+{% block page_title %}LC Requests{% endblock %}
+{% block breadcrumb %}Admin → Certificates → LC Requests{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>📨 Leaving Certificate Requests</h2>
+    <div class="subtitle">{{ requests|length }} request(s)</div>
+  </div>
+</div>
+<div class="filter-tabs">
+  <a href="/admin/lc-requests" class="filter-tab {% if not status_filter %}active{% endif %}">All</a>
+  <a href="/admin/lc-requests?status=pending"  class="filter-tab {% if status_filter=='pending'  %}active{% endif %}">⏳ Pending</a>
+  <a href="/admin/lc-requests?status=approved" class="filter-tab {% if status_filter=='approved' %}active{% endif %}">✅ Approved</a>
+  <a href="/admin/lc-requests?status=rejected" class="filter-tab {% if status_filter=='rejected' %}active{% endif %}">❌ Rejected</a>
+</div>
+<div class="card">
+  <div class="table-wrap">
+    {% if requests %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th><th>Student</th><th>Roll</th><th>Class</th>
+          <th>Requested</th><th>Status</th><th>Collection Date & Time</th>
+          <th>Notes</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in requests %}
+        <tr>
+          <td class="text-muted">#{{ r.request_id }}</td>
+          <td class="col-name">{{ r.name }}</td>
+          <td><b>{{ r.roll_number }}</b></td>
+          <td>{{ r.class }}</td>
+          <td style="font-size:12.5px;">{{ r.request_date.strftime('%d %b %Y') if r.request_date else '—' }}</td>
+          <td>
+            <span class="badge badge-{{ r.status }}">
+              {% if r.status=='pending' %}⏳{% elif r.status=='approved' %}✅{% elif r.status=='rejected' %}❌{% else %}📄{% endif %}
+              {{ r.status|capitalize }}
+            </span>
+          </td>
+          <td>
+            {% if r.collection_date %}
+              <div style="font-size:12.5px;font-weight:600;color:var(--success);">📅 {{ r.collection_date.strftime('%d %b %Y') }}</div>
+              <div style="font-size:11.5px;color:var(--gray-500);">🕐 {{ r.collection_date.strftime('%I:%M %p') }}</div>
+            {% else %}<span class="text-muted" style="font-size:12px;">—</span>{% endif %}
+          </td>
+          <td style="max-width:140px;font-size:12.5px;color:var(--gray-500);white-space:normal;">{{ r.notes or '—' }}</td>
+          <td>
+            <div class="action-btns">
+              {% if r.status == 'pending' %}
+                <button type="button" class="btn btn-sm btn-success"
+                  onclick="openApproveModal({{ r.request_id }},'{{ r.name }}')">✅ Approve</button>
+                <form method="POST" action="/admin/lc-requests/{{ r.request_id }}/reject" style="display:inline;">
+                  <button type="submit" class="btn btn-sm btn-danger"
+                    data-confirm="Reject LC request for {{ r.name }}?">❌</button>
+                </form>
+              {% elif r.status == 'approved' %}
+                <a href="/download-lc/{{ r.request_id }}" class="btn btn-sm btn-accent">📄 Download PDF</a>
+              {% else %}
+                <span class="text-muted" style="font-size:12px;">—</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <h3>No requests found</h3>
+      <p>{% if status_filter %}No {{ status_filter }} requests.{% else %}No LC requests yet.{% endif %}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- APPROVE MODAL -->
+<div id="approveModal" style="display:none;position:fixed;inset:0;z-index:9999;
+  background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:16px;padding:28px;width:460px;max-width:95vw;
+    box-shadow:0 20px 60px rgba(0,0,0,0.25);">
+    <h3 style="font-size:17px;font-weight:800;color:var(--gray-800);margin-bottom:4px;">✅ Approve LC Request</h3>
+    <p id="modalSubtitle" style="font-size:13.5px;color:var(--gray-500);margin-bottom:20px;"></p>
+    <form id="approveForm" method="POST">
+      <div style="background:var(--primary-light);border:1px solid #c0d0e8;border-radius:10px;padding:16px;margin-bottom:18px;">
+        <p style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:12px;letter-spacing:0.5px;">
+          📅 SET COLLECTION DATE &amp; TIME
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group">
+            <label class="form-label">Date <span class="req">*</span></label>
+            <input type="date" name="collection_date" id="collectionDate" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Time <span class="req">*</span></label>
+            <input type="time" name="collection_time" id="collectionTime" class="form-control" value="10:00" required>
+          </div>
+        </div>
+        <p style="font-size:11.5px;color:var(--gray-500);margin-top:8px;">
+          💡 This will appear on the student's dashboard and PDF certificate.
+        </p>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" onclick="closeApproveModal()" class="btn btn-outline">Cancel</button>
+        <button type="submit" class="btn btn-success">✅ Confirm & Approve</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const tomorrow = new Date();
+tomorrow.setDate(tomorrow.getDate() + 1);
+if (tomorrow.getDay() === 0) tomorrow.setDate(tomorrow.getDate() + 1);
+document.getElementById('collectionDate').value = tomorrow.toISOString().split('T')[0];
+
+function openApproveModal(id, name) {
+  document.getElementById('approveForm').action = '/admin/lc-requests/' + id + '/approve';
+  document.getElementById('modalSubtitle').textContent = 'Student: ' + name;
+  document.getElementById('approveModal').style.display = 'flex';
+}
+function closeApproveModal() {
+  document.getElementById('approveModal').style.display = 'none';
+}
+document.getElementById('approveModal').addEventListener('click', function(e) {
+  if (e.target === this) closeApproveModal();
+});
+</script>
+{% endblock %}
